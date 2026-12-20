@@ -129,20 +129,18 @@ const AtlasGallery = (() => {
   }
  }
 
- function mount(root) {
-  root.innerHTML = `
-   <h1>Meine Galerie</h1>
-   <p class="lead">Speichere Fotos von Gemälden mit deinen Notizen. Zugeordnete Bilder erscheinen auch im Profil der Kunstströmung.</p>
+ function formMarkup(requireEpoch = false) {
+  return `
    <form class="panel gallery-form">
     <fieldset>
-     <legend id="gallery-form-title">Gemälde hinzufügen</legend>
+     <legend>${requireEpoch ? 'Galerieeintrag' : 'Gemälde hinzufügen'}</legend>
      <div class="gallery-fields">
       <label id="gallery-photo-label">Bild auswählen<input type="file" name="photo" accept="image/*" required></label>
       <label>Titel <input type="text" name="title" maxlength="160" placeholder="Optional"></label>
       <label>Ausstellungsort <input type="text" name="exhibitionPlace" maxlength="180" placeholder="Optional"></label>
       <label>Datum <input type="date" name="date"></label>
       <label class="gallery-epoch">Kunstströmung
-       <select name="epoch"><option value="">Ohne Zuordnung</option>
+       <select name="epoch"${requireEpoch ? ' required' : ''}><option value="">${requireEpoch ? 'Kunstströmung wählen' : 'Ohne Zuordnung'}</option>
         ${Object.entries(ERAS).map(([id,label]) => '<optgroup label="'+esc(label)+'">'+
          EPOCHS.filter(epoch => epoch.era === id).map(epoch => '<option value="'+epoch.id+'">'+esc(epoch.name)+'</option>').join('')+'</optgroup>').join('')}
        </select>
@@ -152,15 +150,15 @@ const AtlasGallery = (() => {
      <div class="actions">
       <button class="btn primary" type="submit">Bild speichern</button>
       <button class="btn" type="button" id="cancel-gallery-edit" hidden>Abbrechen</button>
+      ${requireEpoch ? '<a href="#gallery" class="btn" id="view-gallery-after-save" hidden>Zur Galerie</a>' : ''}
      </div>
     </fieldset>
     <p class="subtle">Bilder und Notizen bleiben auf diesem Gerät und sind offline verfügbar.</p>
     <p class="subtle gallery-status" role="status"></p>
-   </form>
-   <h2 class="gallery-heading" tabindex="-1">Meine Gemälde</h2>
-   <div id="gallery-items" class="artwork-grid" aria-busy="true"></div>`;
+   </form>`;
+ }
 
-  const form = root.querySelector('.gallery-form');
+ function connectForm(form,onSaved) {
   const fieldset = form.querySelector('fieldset');
   const fields = form.elements;
   const photo = fields.namedItem('photo');
@@ -171,32 +169,19 @@ const AtlasGallery = (() => {
   const notes = fields.namedItem('notes');
   const cancel = form.querySelector('#cancel-gallery-edit');
   const legend = form.querySelector('legend');
+  const defaultLegend = legend.textContent;
   const label = form.querySelector('#gallery-photo-label');
-  const list = root.querySelector('#gallery-items');
   const status = form.querySelector('.gallery-status');
+  const viewGallery = form.querySelector('#view-gallery-after-save');
   let editing;
-  let entries = [];
 
   function reset() {
    editing = undefined;
    form.reset();
    photo.required = true;
-   legend.textContent = 'Gemälde hinzufügen';
+   legend.textContent = defaultLegend;
    label.firstChild.textContent = 'Bild auswählen';
    cancel.hidden = true;
-  }
-
-  async function refresh() {
-   try {
-    entries = (await transaction('readonly',store => store.getAll())).reverse();
-    if (!list.isConnected) return;
-    list.innerHTML = entries.length ? cards(entries,list,true) : '<div class="empty">Du hast noch keine Bilder gespeichert.</div>';
-   } catch {
-    if (!list.isConnected) return;
-    list.textContent = 'Die Galerie konnte nicht geladen werden. Prüfe, ob dein Browser lokalen Speicher zulässt.';
-   } finally {
-    list.setAttribute('aria-busy','false');
-   }
   }
 
   cancel.onclick = () => {
@@ -223,7 +208,11 @@ const AtlasGallery = (() => {
     await save(entry,editing?.id);
     if (!form.isConnected) return;
     reset();
-    await refresh();
+    if (viewGallery) {
+     epoch.value = entry.epochId;
+     viewGallery.hidden = false;
+    }
+    if (onSaved) await onSaved();
     status.textContent = 'Bild gespeichert.';
    } catch (error) {
     status.textContent = error instanceof Error ? error.message : 'Speichern fehlgeschlagen. Prüfe den verfügbaren Speicher.';
@@ -231,12 +220,8 @@ const AtlasGallery = (() => {
     fieldset.disabled = false;
    }
   };
-  list.onclick = async event => {
-   const button = event.target.closest('[data-edit-photo], [data-delete-photo]');
-   if (!button || fieldset.disabled) return;
-   const entry = entries.find(item => item.id === Number(button.dataset.editPhoto ?? button.dataset.deletePhoto));
-   if (!entry) return;
-   if (button.dataset.editPhoto !== undefined) {
+  return {
+   edit(entry) {
     editing = entry;
     photo.value = '';
     photo.required = false;
@@ -250,6 +235,52 @@ const AtlasGallery = (() => {
     cancel.hidden = false;
     status.textContent = '';
     title.focus();
+   },
+   discardEdit(id) {
+    if (editing?.id === id) reset();
+   }
+  };
+ }
+
+ function mountCapture(root) {
+  root.innerHTML = formMarkup(true);
+  connectForm(root.querySelector('form'));
+ }
+
+ function mount(root) {
+  root.innerHTML = `
+   <h1>Meine Galerie</h1>
+   <p class="lead">Speichere Fotos von Gemälden mit deinen Notizen. Zugeordnete Bilder erscheinen auch im Profil der Kunstströmung.</p>
+   ${formMarkup()}
+   <h2 class="gallery-heading" tabindex="-1">Meine Gemälde</h2>
+   <div id="gallery-items" class="artwork-grid" aria-busy="true"></div>`;
+  const form = root.querySelector('form');
+  const fieldset = form.querySelector('fieldset');
+  const status = form.querySelector('.gallery-status');
+  const list = root.querySelector('#gallery-items');
+  let entries = [];
+  const editor = connectForm(form,refresh);
+
+  async function refresh() {
+   try {
+    entries = (await transaction('readonly',store => store.getAll())).reverse();
+    if (!list.isConnected) return;
+    list.innerHTML = entries.length ? cards(entries,list,true) : '<div class="empty">Du hast noch keine Bilder gespeichert.</div>';
+   } catch {
+    if (!list.isConnected) return;
+    list.textContent = 'Die Galerie konnte nicht geladen werden. Prüfe, ob dein Browser lokalen Speicher zulässt.';
+   } finally {
+    list.setAttribute('aria-busy','false');
+   }
+  }
+
+  list.onclick = async event => {
+   const button = event.target.closest('[data-edit-photo], [data-delete-photo]');
+   if (!button || fieldset.disabled) return;
+   const entry = entries.find(item => item.id === Number(button.dataset.editPhoto ?? button.dataset.deletePhoto));
+   if (!entry) return;
+   if (button.dataset.editPhoto !== undefined) {
+    editor.edit(entry);
     return;
    }
    if (!confirm('Dieses Bild und seine Notizen aus deiner Galerie löschen?')) return;
@@ -257,7 +288,7 @@ const AtlasGallery = (() => {
    button.disabled = true;
    try {
     await transaction('readwrite',store => store.delete(entry.id));
-    if (editing?.id === entry.id) reset();
+    editor.discardEdit(entry.id);
     await refresh();
     status.textContent = 'Bild gelöscht.';
     root.querySelector('.gallery-heading')?.focus();
@@ -271,5 +302,5 @@ const AtlasGallery = (() => {
   refresh();
  }
 
- return { mount,mountProfile,clear };
+ return { mount,mountCapture,mountProfile,clear };
 })();

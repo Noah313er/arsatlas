@@ -141,6 +141,10 @@ main [tabindex="-1"]:focus{scroll-margin:80px}
 .artwork figcaption span { color: var(--muted); }
 .profile-section { margin: 24px 0; }
 .profile-section h3 { margin-bottom: 10px; }
+.determine-photo { margin: 14px 0 18px; }
+.determine-photo summary::after { content: '+'; margin-left: 4px; }
+.determine-photo[open] summary::after { content: '−'; }
+.determine-photo .gallery-form { margin-bottom: 0; }
 .gallery-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .gallery-form legend { font: 24px Georgia, serif; margin-bottom: 14px; }
 .gallery-fields {

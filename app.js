@@ -77,7 +77,7 @@ function ranked(tags){
 }
 function card(e,scored=false){
  const saved=personal.favorites.includes(e.id);
- return '<article class="card"><div class="era-strip"></div><div class="card-top"><span class="eyebrow">'+esc(ERAS[e.era])+'</span><button class="save" data-save="'+e.id+'" aria-label="'+(saved?'Aus Favoriten entfernen':'Als Favorit speichern')+'" aria-pressed="'+saved+'">'+(saved?'♥':'♡')+'</button></div><h3>'+esc(e.name)+'</h3><span class="date">'+esc(e.time)+'</span>'+ (scored?'<div class="result-line"><span class="subtle">Stilistische Übereinstimmung</span><span class="score">'+e.score+' %</span></div><div class="bar" aria-hidden="true"><span style="width:'+e.score+'%"></span></div><p><strong>Passend:</strong> '+esc(e.matched.join(' · '))+'</p>'+(e.missing.length?'<p><strong>Nicht im Profil:</strong> '+esc(e.missing.join(' · '))+'</p>':''):'<p>'+esc(e.bullets[0])+'</p>')+'<div class="actions"><button class="btn" data-open="'+e.id+'">Profil öffnen →</button></div></article>';
+ return '<article class="card"><div class="era-strip"></div><div class="card-top"><span class="eyebrow">'+esc(ERAS[e.era])+'</span><button class="save" data-save="'+e.id+'" aria-label="'+(saved?'Aus Favoriten entfernen':'Als Favorit speichern')+'" aria-pressed="'+saved+'">'+(saved?'♥':'♡')+'</button></div><h3>'+esc(e.name)+'</h3><span class="date">'+esc(e.time)+'</span>'+ (scored?'<div class="result-line"><span class="subtle">Stilistische Übereinstimmung</span><span class="score">'+e.score+' %</span></div><div class="bar" aria-hidden="true"><span style="width:'+e.score+'%"></span></div><p><strong>Passend:</strong> '+esc(e.matched.join(' · '))+'</p>'+(e.missing.length?'<p><strong>Nicht im Profil:</strong> '+esc(e.missing.join(' · '))+'</p>':''):'<p>'+esc(e.bullets[0])+'</p>')+'<div class="actions"><button class="btn" data-open="'+e.id+'">Profil öffnen →</button>'+(scored?'<button class="btn" type="button" data-capture-epoch="'+e.id+'" aria-label="Foto zur Kunstströmung '+esc(e.name)+' speichern">Foto zuordnen</button>':'')+'</div></article>';
 }
 const routes={
  home,determine,explore,compare,collection,
@@ -119,7 +119,11 @@ function updateExplore(){
  const grid=document.querySelector('#explore-grid');grid.className=timeline?'timeline':'grid';grid.innerHTML=list.length?list.map(e=>card(e)).join(''):'<div class="empty">Keine passende Kunstströmung gefunden.</div>';
 }
 function determine(){
- main.innerHTML='<h1>Bestimmen</h1><p class="lead">Wähle die sichtbaren Eigenschaften des Kunstwerks. Unsichere Merkmale kannst du auslassen.</p><div class="tabs"><button class="btn '+(!guide?'primary':'')+'" id="free" aria-pressed="'+!guide+'">Freie Auswahl</button><button class="btn '+(guide?'primary':'')+'" id="guided" aria-pressed="'+guide+'">Geführte Auswahl</button></div><section class="panel"><div id="groups"></div><div class="section-head"><span id="selection-count" class="subtle"></span><button class="btn" id="clear">Zurücksetzen</button></div>'+(guide?'<div class="actions"><button class="btn" id="prev" '+(step===0?'disabled':'')+'>← Zurück</button><button class="btn primary" id="next">'+(step===keys.length-1?'Ergebnisse ansehen':'Weiter →')+'</button></div>':'')+'</section><div class="section-head"><h2 id="results-heading" tabindex="-1">Passende Kunstströmungen</h2><button class="btn" id="save-result">Bestimmung speichern</button></div><p class="subtle">Seltene Merkmale werden stärker gewichtet. Die Werte sind keine statistischen Wahrscheinlichkeiten; nicht aufgeführte Merkmale sind keine sicheren Ausschlusskriterien.</p><div id="results" class="grid"></div>';
+ const photoPanel=main.querySelector("#determine-photo");
+ main.innerHTML='<h1>Bestimmen</h1><p class="lead">Wähle die sichtbaren Eigenschaften des Kunstwerks. Unsichere Merkmale kannst du auslassen.</p><div class="tabs"><button class="btn '+(!guide?'primary':'')+'" id="free" aria-pressed="'+!guide+'">Freie Auswahl</button><button class="btn '+(guide?'primary':'')+'" id="guided" aria-pressed="'+guide+'">Geführte Auswahl</button></div><section class="panel"><div id="groups"></div><div class="section-head"><span id="selection-count" class="subtle"></span><button class="btn" id="clear">Zurücksetzen</button></div>'+(guide?'<div class="actions"><button class="btn" id="prev" '+(step===0?'disabled':'')+'>← Zurück</button><button class="btn primary" id="next">'+(step===keys.length-1?'Ergebnisse ansehen':'Weiter →')+'</button></div>':'')+'</section><div class="section-head"><h2 id="results-heading" tabindex="-1">Passende Kunstströmungen</h2><button class="btn" id="save-result">Bestimmung speichern</button></div><p class="subtle">Seltene Merkmale werden stärker gewichtet. Die Werte sind keine statistischen Wahrscheinlichkeiten; nicht aufgeführte Merkmale sind keine sicheren Ausschlusskriterien.</p><details class="determine-photo" id="determine-photo"><summary class="btn">Foto in Galerie speichern</summary><div></div></details><div id="results" class="grid"></div>';
+ const photoPlaceholder=main.querySelector("#determine-photo");
+ if(photoPanel)photoPlaceholder.replaceWith(photoPanel);
+ else AtlasGallery.mountCapture(photoPlaceholder.querySelector("div"));
  document.querySelector('#free').onclick=()=>{
   guide=false;
   determine();
@@ -260,6 +264,13 @@ function toggleFavorite(button,id){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.open){openDetail(b.dataset.open);return}
+ if(b.dataset.captureEpoch){
+  const panel=main.querySelector('#determine-photo');
+  panel.open=true;
+  panel.querySelector('[name=epoch]').value=b.dataset.captureEpoch;
+  panel.querySelector('[name=photo]').focus();
+  return;
+ }
  if(b.dataset.save){toggleFavorite(b,b.dataset.save);return}
  if(b.dataset.era){era=b.dataset.era;search='';location.hash='explore';return}
  if(b.dataset.tag!==undefined){const t=b.dataset.tag;if(selected.has(t))selected.delete(t);else selected.add(t);b.setAttribute('aria-pressed',String(selected.has(t)));updateResults();return}
