@@ -1,6 +1,6 @@
-# ArsAtlas 1.0.2 – Digitaler Kunstführer
+# ArsAtlas 1.1.0 – Digitaler Kunstführer
 
-Erste lokale, statische PWA-Fassung auf Grundlage der ursprünglichen HTML-Enzyklopädie. Kein Server, keine API-Schlüssel, keine externen Bibliotheken oder Laufzeitabhängigkeiten.
+Statische PWA auf Grundlage der ursprünglichen HTML-Enzyklopädie. Kein Backend, keine API-Schlüssel und keine externen Bibliotheken.
 
 ## Veröffentlichung auf GitHub Pages
 
@@ -18,7 +18,15 @@ Im App-Ordner im Terminal: `python3 -m http.server 8000 --bind 127.0.0.1`. Unter
 
 ## Datenschutz
 
-Nur die App und ihre kunsthistorischen Daten werden veröffentlicht. Favoriten, Notizen und Bestimmungen werden über localStorage im Browserprofil gespeichert, ohne Datenübertragung durch die App. Keine Analysedienste und keine externen Ressourcen. Statische Website-Aufrufe können beim Hostingdienst protokolliert werden. Backups enthalten private Daten im Klartext: **nicht auf GitHub hochladen**. Bei Datenlöschung oder Gerätewechsel ist ein manuelles Backup erforderlich. Auf derselben Website-Origin können andere Skripte auf localStorage zugreifen; ein eigener Hostname ist für besonders sensible Daten zu bevorzugen.
+Nur die App und ihre kunsthistorischen Daten werden veröffentlicht. Favoriten, Profilnotizen und Bestimmungen bleiben in localStorage. Galerie-Bilder, Bildnotizen und Zuordnungen bleiben in IndexedDB desselben Browsers oder derselben installierten Web-App. Die App überträgt diese Inhalte nicht. Das Backup unter „Sammlung“ sichert Favoriten, Profilnotizen und Bestimmungen. Galerieeinträge sind darin nicht enthalten. Statische Website-Aufrufe können beim Hostingdienst protokolliert werden. Backups enthalten private Daten im Klartext und sind zur privaten Ablage bestimmt.
+
+## Zeitstrahl und Galerie
+
+Der Zeitstrahl zeigt alle 42 Kunstströmungen auf fünf jeweils eigenen Zeitskalen. Zeiträume sind ungefähr. Pfeile markieren Strömungen ohne festes Enddatum im Datensatz. Ausgewählte Werke und ihre Quellen stehen unter dem jeweiligen Zeitabschnitt sowie im passenden Profil.
+
+Gemeinfreie Werkabbildungen stammen aus der Open-Access-Sammlung des Metropolitan Museum of Art und von Wikimedia Commons. Die Werktafeln verlinken die Quellen. Bei Werken ohne lokale Abbildung führt „Online ansehen“ zur Museumsseite.
+
+Unter „Meine Galerie“ kannst du ein Bild mit Titel und Notizen speichern. Über „Kunstströmung“ lässt es sich einem Profil zuordnen. Die App speichert eine JPEG-Kopie mit maximal 1800 Pixeln Kantenlänge. Die Originaldatei bleibt bei dir. Bilder und Zuordnungen lassen sich später bearbeiten.
 
 ## Bestimmung
 
@@ -26,4 +34,4 @@ Ein Merkmal erhält das Gewicht 1 + ln((N+1)/(H+1)), wobei N die Zahl aller Kuns
 
 ## Version und Grenzen
 
-42 Kunstströmungen, 34 Merkmale, Suche, chronologische Liste, Vergleich bis zu drei Strömungen, lokale Sammlung, Backup-Import/-Export, Dunkelmodus. Die drei Kategorien dienen auch zur geführten Bestimmung. Die Zeitleiste ist zunächst eine chronologische Liste, kein grafisch maßstabsgerechter Zeitstrahl. Gemäldeabbildungen, eigenständige Künstler- und Werkprofile, vollständige Fachquellen und KI-Bilderkennung folgen in späteren Phasen. Der Offline-Cache enthält nur die App-Dateien. Bei einer Änderung der App-Dateien in einer späteren Version muss die Versionsnummer in `cacheName` im Service Worker erhöht werden. HTML, Skripte und Styles werden gemeinsam aus dem Cache derselben Version geladen. Neue Versionen werden aktiviert, sobald alle Fenster und Tabs der bisherigen Version geschlossen sind.
+42 Kunstströmungen, 34 Merkmale, Suche, chronologische Liste, grafischer Zeitstrahl, Vergleich bis zu drei Strömungen, lokale Sammlung und Galerie, Sammlungsbackup und Dunkelmodus. Der Offline-Cache enthält die App-Dateien und die eingebetteten Werkabbildungen. Bei Änderungen der App-Dateien muss die Versionsnummer in `cacheName` im Service Worker erhöht werden. Neue Versionen werden aktiviert, sobald alle Fenster und Tabs der bisherigen Version geschlossen sind.

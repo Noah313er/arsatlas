@@ -79,10 +79,20 @@ function card(e,scored=false){
  const saved=personal.favorites.includes(e.id);
  return '<article class="card"><div class="era-strip"></div><div class="card-top"><span class="eyebrow">'+esc(ERAS[e.era])+'</span><button class="save" data-save="'+e.id+'" aria-label="'+(saved?'Aus Favoriten entfernen':'Als Favorit speichern')+'" aria-pressed="'+saved+'">'+(saved?'♥':'♡')+'</button></div><h3>'+esc(e.name)+'</h3><span class="date">'+esc(e.time)+'</span>'+ (scored?'<div class="result-line"><span class="subtle">Stilistische Übereinstimmung</span><span class="score">'+e.score+' %</span></div><div class="bar" aria-hidden="true"><span style="width:'+e.score+'%"></span></div><p><strong>Passend:</strong> '+esc(e.matched.join(' · '))+'</p>'+(e.missing.length?'<p><strong>Nicht im Profil:</strong> '+esc(e.missing.join(' · '))+'</p>':''):'<p>'+esc(e.bullets[0])+'</p>')+'<div class="actions"><button class="btn" data-open="'+e.id+'">Profil öffnen →</button></div></article>';
 }
-function page(){return ['home','determine','explore','compare','collection'].includes(location.hash.slice(1))?location.hash.slice(1):'home'}
+const routes={
+ home,determine,explore,compare,collection,
+ timeline:()=>AtlasTimeline.mount(main),
+ gallery:()=>AtlasGallery.mount(main)
+};
+function page(){
+ const route=location.hash.slice(1);
+ return Object.hasOwn(routes,route)?route:'home';
+}
 function render(){
+ const galleryItems=main.querySelector('#gallery-items');
+ if(galleryItems)AtlasGallery.clear(galleryItems);
  const p=page();document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- ({home,determine,explore,compare,collection}[p])();
+ routes[p]();
 }
 function home(){
  main.innerHTML='<section class="hero"><span class="eyebrow">Kunstgeschichte im Überblick</span><h1>Ein neuer Blick<br>auf die Kunst.</h1><p class="lead">Entdecken Sie Kunstströmungen, erkennen Sie charakteristische Bildmerkmale und ordnen Sie Kunstwerke stilistisch ein.</p><div class="actions"><a class="btn primary" href="#determine">Kunstwerk bestimmen →</a><a class="btn" href="#explore">Enzyklopädie öffnen</a></div></section><div class="section-head"><h2>Durch die Kunstgeschichte</h2><a href="#explore">Alle '+EPOCHS.length+' Strömungen →</a></div><div class="grid">'+Object.entries(ERAS).map(([id,name])=>'<article class="card"><div class="era-strip"></div><span class="eyebrow">'+EPOCHS.filter(e=>e.era===id).length+' Strömungen</span><h3>'+name+'</h3><div class="actions"><button class="btn" data-era="'+id+'">Entdecken →</button></div></article>').join('')+'</div><div class="section-head"><h2>Ausgewählte Strömungen</h2></div><div class="grid">'+['Barock','Impressionismus','Kubismus'].map(n=>card(EPOCHS.find(e=>e.name===n))).join('')+'</div>';
@@ -165,7 +175,7 @@ function compare(){
 }
 function collection(){
  const entries=EPOCHS.filter(e=>personal.favorites.includes(e.id)||personal.notes[e.id]);
- main.innerHTML='<h1>Meine Sammlung</h1><p class="lead">Favoriten, Notizen und Bestimmungen werden nur in diesem Browserprofil gespeichert.</p><div class="actions"><button class="btn" id="export">Backup exportieren</button><button class="btn" id="import">Backup importieren</button><input id="file" type="file" accept=".json,application/json" hidden><button class="btn danger" id="erase">Persönliche Daten löschen</button></div><div class="section-head"><h2 id="collection-entries" tabindex="-1">Gemerkt & notiert</h2></div><div class="grid">'+(entries.length?entries.map(e=>card(e)).join(''):'<div class="empty">Noch keine Favoriten oder Notizen.</div>')+'</div><div class="section-head"><h2 id="collection-history" tabindex="-1">Gespeicherte Bestimmungen</h2></div><div class="grid">'+(personal.history.length?personal.history.map((h,i)=>'<article class="card"><span class="date">'+esc(new Date(h.date).toLocaleString('de-DE'))+'</span><h3>'+esc(byId(h.results[0]?.id)?.name||'Bestimmung')+'</h3><p>'+esc(h.tags.join(' · '))+'</p><p>'+h.results.map(r=>esc(byId(r.id).name)+' '+r.score+' %').join(' · ')+'</p><div class="actions"><button class="btn" data-restore="'+i+'">Erneut öffnen</button><button class="btn" data-delete-history="'+i+'">Löschen</button></div></article>').join(''):'<div class="empty">Noch keine Bestimmungen gespeichert.</div>')+'</div><div class="panel"><h3>Datenschutz & Sicherung</h3><p>Kein Konto, kein Backend, keine Analysedienste. Beim Löschen von Browserdaten können persönliche Inhalte verloren gehen. Exportiere regelmäßig eine Sicherung. Die Sicherungsdatei enthält deine Notizen im Klartext.</p></div>';
+ main.innerHTML='<h1>Meine Sammlung</h1><p class="lead">Favoriten, Notizen und Bestimmungen werden nur in diesem Browserprofil gespeichert.</p><div class="actions"><button class="btn" id="export">Backup exportieren</button><button class="btn" id="import">Backup importieren</button><input id="file" type="file" accept=".json,application/json" hidden><button class="btn danger" id="erase">Sammlungsdaten löschen</button></div><div class="section-head"><h2 id="collection-entries" tabindex="-1">Gemerkt & notiert</h2></div><div class="grid">'+(entries.length?entries.map(e=>card(e)).join(''):'<div class="empty">Noch keine Favoriten oder Notizen.</div>')+'</div><div class="section-head"><h2 id="collection-history" tabindex="-1">Gespeicherte Bestimmungen</h2></div><div class="grid">'+(personal.history.length?personal.history.map((h,i)=>'<article class="card"><span class="date">'+esc(new Date(h.date).toLocaleString('de-DE'))+'</span><h3>'+esc(byId(h.results[0]?.id)?.name||'Bestimmung')+'</h3><p>'+esc(h.tags.join(' · '))+'</p><p>'+h.results.map(r=>esc(byId(r.id).name)+' '+r.score+' %').join(' · ')+'</p><div class="actions"><button class="btn" data-restore="'+i+'">Erneut öffnen</button><button class="btn" data-delete-history="'+i+'">Löschen</button></div></article>').join(''):'<div class="empty">Noch keine Bestimmungen gespeichert.</div>')+'</div><div class="panel"><h3>Datenschutz & Sicherung</h3><p>Kein Konto, kein Backend, keine Analysedienste. Beim Löschen von Browserdaten können persönliche Inhalte verloren gehen. Exportiere regelmäßig eine Sicherung. Die Sicherungsdatei enthält deine Sammlungsnotizen im Klartext. Bilder und Bildnotizen aus „Meine Galerie“ sind darin nicht enthalten.</p></div>';
  document.querySelector('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(personal,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ArsAtlas-Backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
  const file=document.querySelector('#file');document.querySelector('#import').onclick=()=>file.click();
  file.onchange=async()=>{
@@ -190,15 +200,17 @@ function collection(){
   applyTheme();
   collection();
   document.querySelector('#erase').focus();
-  notify('Persönliche Daten gelöscht.');
+  notify('Sammlungsdaten gelöscht.');
  };
 }
 function openDetail(id){
  const e=byId(id);
  if(!e)return;
+ const previousGallery=detail.querySelector('#profile-gallery');
+ if(previousGallery)AtlasGallery.clear(previousGallery);
  const saved=personal.favorites.includes(id);
  const compareFull=!compareIds.includes(id)&&!compareIds.includes('');
- detail.innerHTML='<button class="close" id="close" aria-label="Schließen">×</button><div class="eyebrow">'+esc(ERAS[e.era])+'</div><h2 id="detail-title">'+esc(e.name)+'</h2><p class="date">'+esc(e.time)+'</p><div class="actions"><button class="btn" data-save="'+id+'">'+(saved?'♥ Entfernen':'♡ Merken')+'</button><button class="btn" id="add-compare">'+(compareFull?'Vergleich öffnen':'Zum Vergleich')+'</button></div>'+(compareFull?'<p class="subtle">Alle drei Plätze sind belegt. Wähle im Vergleich, welche Strömung du ersetzen möchtest.</p>':'')+'<h3 style="margin-top:24px">Stilmerkmale</h3><ul class="detail-list">'+e.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul><div class="tags">'+e.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><h3 style="margin-top:24px">Bedeutende Vertreter</h3><p>'+esc(e.artists)+'</p><h3 style="margin-top:24px">Meine Notiz</h3><p class="subtle">Nur in diesem Browserprofil gespeichert.</p><textarea class="note" id="note" maxlength="10000" aria-label="Notiz">'+esc(personal.notes[id]||'')+'</textarea><div class="actions"><button class="btn primary" id="save-note">Notiz speichern</button></div>';
+ detail.innerHTML='<button class="close" id="close" aria-label="Schließen">×</button><div class="eyebrow">'+esc(ERAS[e.era])+'</div><h2 id="detail-title">'+esc(e.name)+'</h2><p class="date">'+esc(e.time)+'</p><div class="actions"><button class="btn" data-save="'+id+'">'+(saved?'♥ Entfernen':'♡ Merken')+'</button><button class="btn" id="add-compare">'+(compareFull?'Vergleich öffnen':'Zum Vergleich')+'</button></div>'+(compareFull?'<p class="subtle">Alle drei Plätze sind belegt. Wähle im Vergleich, welche Strömung du ersetzen möchtest.</p>':'')+'<h3 style="margin-top:24px">Stilmerkmale</h3><ul class="detail-list">'+e.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul><div class="tags">'+e.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><h3 style="margin-top:24px">Bedeutende Vertreter</h3><p>'+esc(e.artists)+'</p>'+AtlasTimeline.profile(id)+'<section class="profile-section" id="profile-gallery" hidden></section><h3 style="margin-top:24px">Meine Notiz</h3><p class="subtle">Nur in diesem Browserprofil gespeichert.</p><textarea class="note" id="note" maxlength="10000" aria-label="Notiz">'+esc(personal.notes[id]||'')+'</textarea><div class="actions"><button class="btn primary" id="save-note">Notiz speichern</button></div>';
  detail.querySelector('#close').onclick=()=>dialog.close();
  detail.querySelector('#save-note').onclick=()=>{
   const notes={...personal.notes};
@@ -219,6 +231,8 @@ function openDetail(id){
   else location.hash='compare';
  };
  if(!dialog.open)dialog.showModal();
+ const gallery=detail.querySelector('#profile-gallery');
+ AtlasGallery.mountProfile(gallery,id);
  detail.querySelector('#close').focus();
 }
 function toggleFavorite(button,id){
@@ -258,6 +272,9 @@ document.addEventListener('click',e=>{
  }
 });
 dialog.addEventListener('close',()=>{
+ if(dialog.open)return;
+ const gallery=detail.querySelector('#profile-gallery');
+ if(gallery)AtlasGallery.clear(gallery);
  document.querySelector('#detail-toast').textContent='';
  if(page()==='collection'&&document.activeElement===document.body)main.querySelector('#collection-entries')?.focus();
 });

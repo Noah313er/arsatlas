@@ -9,13 +9,20 @@
 <body>
 <header><div class="top"><a class="brand" href="#home" aria-label="ArsAtlas Startseite"><span class="mark">A</span> Ars<span>Atlas</span></a><span class="top-detail">Digitaler Kunstführer</span><button id="theme" class="quiet" aria-label="Farbmodus wechseln">◐</button></div></header>
 <div class="layout"><aside class="sidebar"><nav aria-label="Hauptnavigation" id="nav">
-<a href="#home"><span>⌂</span> Übersicht</a><a href="#determine"><span>◈</span> Bestimmen</a><a href="#explore"><span>▤</span> Entdecken</a><a href="#compare"><span>⇄</span> Vergleichen</a><a href="#collection"><span>♡</span> Sammlung</a></nav>
-<div class="sidefoot">ArsAtlas · Version 1.0.2<br>Persönliche Daten bleiben lokal.</div></aside>
+<a href="#home"><span aria-hidden="true">⌂</span> Übersicht</a>
+<a href="#determine"><span aria-hidden="true">◈</span> Bestimmen</a>
+<a href="#explore"><span aria-hidden="true">▤</span> Entdecken</a>
+<a href="#timeline"><span aria-hidden="true">⏱</span> Zeitstrahl</a>
+<a href="#compare"><span aria-hidden="true">⇄</span> Vergleichen</a>
+<a href="#collection"><span aria-hidden="true">♡</span> Sammlung</a>
+<a href="#gallery"><span aria-hidden="true">▧</span> Meine Galerie</a></nav>
+<div class="sidefoot">ArsAtlas · Version 1.1.0<br>Persönliche Daten bleiben lokal.</div></aside>
 <main id="main" tabindex="-1"></main></div>
 <dialog id="detail" aria-labelledby="detail-title">
 <div id="detail-content"></div>
 <div id="detail-toast" class="toast" role="status"></div>
 </dialog>
 <div id="toast" class="toast" role="status"></div>
-<script src="./data.js"></script><script src="./app.js"></script>
+<script src="./data.js"></script><script src="./works.js"></script>
+<script src="./timeline.js"></script><script src="./gallery.js"></script><script src="./app.js"></script>
 </body></html>

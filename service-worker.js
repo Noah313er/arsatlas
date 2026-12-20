@@ -2,11 +2,15 @@
 
 const scope=new URL(self.registration.scope);
 const cachePrefix='arsatlas-shell:'+scope.pathname+':';
-const cacheName=cachePrefix+'v3';
+const cacheName=cachePrefix+'v4';
 const shell=new URL('index.html',scope).href;
 const assets=new Set([
- 'styles.css','data.js','app.js','manifest.json',
- 'icon-192.png','icon-512.png','icon-maskable.png'
+ 'styles.css','data.js','works.js','timeline.js','gallery.js','app.js','manifest.json',
+ 'icon-192.png','icon-512.png','icon-maskable.png',
+ 'works/achilles-krater.jpg','works/gotische-madonna.jpg',
+ 'works/botticelli-verkuendigung.jpg','works/el-greco-toledo.jpg',
+ 'works/vermeer-wasserkrug.jpg','works/degas-tanzklasse.jpg',
+ 'works/seurat-zirkus.jpg','works/van-gogh-zypressen.jpg','works/mondrian-komposition.jpg'
 ].map(path=>new URL(path,scope).href));
 
 self.addEventListener('install',event=>{
