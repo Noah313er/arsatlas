@@ -5,6 +5,7 @@ const AtlasGallery = (() => {
  const MAX_FILE_SIZE = 30 * 1024 * 1024;
  const MAX_EDGE = 1800;
  const MAX_PIXELS = 65_000_000;
+ const dateFormat = new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'});
  let connection;
  const urls = new WeakMap();
 
@@ -99,12 +100,17 @@ const AtlasGallery = (() => {
    const imageUrl = URL.createObjectURL(entry.photo);
    objectUrls.push(imageUrl);
    const epoch = byId(entry.epochId);
+   const date = entry.date ? new Date(entry.date+'T00:00:00Z') : null;
+   const dateLabel = date && Number.isFinite(date.getTime()) ? dateFormat.format(date) : '';
+   const metadata = (entry.exhibitionPlace ? '<dt>Ausstellungsort</dt><dd>'+esc(entry.exhibitionPlace)+'</dd>' : '')+
+    (dateLabel ? '<dt>Datum</dt><dd><time datetime="'+esc(entry.date)+'">'+esc(dateLabel)+'</time></dd>' : '');
    return `
     <figure class="artwork gallery-card">
      <img src="${imageUrl}" alt="${esc(entry.title)}" loading="lazy" decoding="async">
      <figcaption>
       <strong>${esc(entry.title)}</strong>
       ${editable ? (epoch ? '<button class="text-button" type="button" data-open="'+epoch.id+'">'+esc(epoch.name)+'</button>' : '<span>Ohne Zuordnung</span>') : ''}
+      ${metadata ? '<dl class="gallery-meta">'+metadata+'</dl>' : ''}
       ${entry.notes ? '<p class="gallery-note">'+esc(entry.notes)+'</p>' : ''}
       ${editable ? '<div class="actions"><button type="button" class="btn" data-edit-photo="'+entry.id+'">Bearbeiten</button><button type="button" class="btn danger" data-delete-photo="'+entry.id+'">Löschen</button></div>' : ''}
      </figcaption>
@@ -133,7 +139,9 @@ const AtlasGallery = (() => {
      <div class="gallery-fields">
       <label id="gallery-photo-label">Bild auswählen<input type="file" name="photo" accept="image/*" required></label>
       <label>Titel <input type="text" name="title" maxlength="160" placeholder="Optional"></label>
-      <label>Kunstströmung
+      <label>Ausstellungsort <input type="text" name="exhibitionPlace" maxlength="180" placeholder="Optional"></label>
+      <label>Datum <input type="date" name="date"></label>
+      <label class="gallery-epoch">Kunstströmung
        <select name="epoch"><option value="">Ohne Zuordnung</option>
         ${Object.entries(ERAS).map(([id,label]) => '<optgroup label="'+esc(label)+'">'+
          EPOCHS.filter(epoch => epoch.era === id).map(epoch => '<option value="'+epoch.id+'">'+esc(epoch.name)+'</option>').join('')+'</optgroup>').join('')}
@@ -157,6 +165,8 @@ const AtlasGallery = (() => {
   const fields = form.elements;
   const photo = fields.namedItem('photo');
   const title = fields.namedItem('title');
+  const place = fields.namedItem('exhibitionPlace');
+  const date = fields.namedItem('date');
   const epoch = fields.namedItem('epoch');
   const notes = fields.namedItem('notes');
   const cancel = form.querySelector('#cancel-gallery-edit');
@@ -200,6 +210,8 @@ const AtlasGallery = (() => {
    const file = photo.files[0];
    const entry = {
     title:title.value.trim() || editing?.title || file?.name.replace(/\.[^.]+$/,'').slice(0,160) || 'Unbenanntes Gemälde',
+    exhibitionPlace:place.value.trim(),
+    date:date.value,
     epochId:byId(epoch.value) ? epoch.value : '',
     notes:notes.value.trim()
    };
@@ -231,6 +243,8 @@ const AtlasGallery = (() => {
     label.firstChild.textContent = 'Bild ersetzen (optional)';
     legend.textContent = 'Gemälde bearbeiten';
     title.value = entry.title;
+    place.value = entry.exhibitionPlace ?? '';
+    date.value = entry.date ?? '';
     notes.value = entry.notes;
     epoch.value = entry.epochId;
     cancel.hidden = false;

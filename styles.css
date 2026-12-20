@@ -6,6 +6,16 @@ main [tabindex="-1"]:focus{scroll-margin:80px}
 
 /* Zeitstrahl und Galerie */
 [hidden] { display: none !important; }
+.timeline-symbol {
+  display: inline-block;
+  flex-shrink: 0;
+  height: 1em;
+  background:
+    radial-gradient(circle closest-side, currentColor 95%, transparent) left center / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, currentColor 95%, transparent) center / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, currentColor 95%, transparent) right center / 5px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
 .update-notice {
   display: flex;
   justify-content: center;
@@ -145,8 +155,17 @@ main [tabindex="-1"]:focus{scroll-margin:80px}
   font-weight: 400;
 }
 .gallery-fields input[type=file] { min-width: 0; }
-.gallery-notes { grid-column: 1 / -1; }
+.gallery-notes, .gallery-epoch { grid-column: 1 / -1; }
 .gallery-status:empty { margin: 0; }
+.gallery-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.gallery-meta dt { font-weight: 650; }
+.gallery-meta dd { margin: 0; color: var(--muted); }
 .gallery-card .gallery-note {
   margin: 3px 0;
   white-space: pre-wrap;

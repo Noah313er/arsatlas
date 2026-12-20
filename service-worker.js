@@ -2,7 +2,7 @@
 
 const scope=new URL(self.registration.scope);
 const cachePrefix='arsatlas-shell:'+scope.pathname+':';
-const release=5;
+const release=6;
 const cacheName=cachePrefix+'v'+release;
 const shell=new URL('index.html',scope).href;
 const assets=new Set([
