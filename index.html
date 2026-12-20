@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f2eb"><meta name="description" content="ArsAtlas – Kunstströmungen entdecken und Kunstwerke stilistisch einordnen.">
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./styles.css"><title>ArsAtlas – Digitaler Kunstführer</title>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="#home" aria-label="ArsAtlas Startseite"><span class="mark">A</span> Ars<span>Atlas</span></a><span class="top-detail">Digitaler Kunstführer</span><button id="theme" class="quiet" aria-label="Farbmodus wechseln">◐</button></div></header>
+<div class="layout"><aside class="sidebar"><nav aria-label="Hauptnavigation" id="nav">
+<a href="#home"><span>⌂</span> Übersicht</a><a href="#determine"><span>◈</span> Bestimmen</a><a href="#explore"><span>▤</span> Entdecken</a><a href="#compare"><span>⇄</span> Vergleichen</a><a href="#collection"><span>♡</span> Sammlung</a></nav>
+<div class="sidefoot">ArsAtlas · Version 1.0.1<br>Persönliche Daten bleiben lokal.</div></aside>
+<main id="main" tabindex="-1"></main></div>
+<dialog id="detail" aria-labelledby="detail-title">
+<div id="detail-content"></div>
+<div id="detail-toast" class="toast" role="status"></div>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="./data.js"></script><script src="./app.js"></script>
+</body></html>

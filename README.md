@@ -1,4 +1,4 @@
-# ArsAtlas 1.0 – Digitaler Kunstführer
+# ArsAtlas 1.0.1 – Digitaler Kunstführer
 
 Erste lokale, statische PWA-Fassung auf Grundlage der ursprünglichen HTML-Enzyklopädie. Kein Server, keine API-Schlüssel, keine externen Bibliotheken oder Laufzeitabhängigkeiten.
 
@@ -14,7 +14,7 @@ Offizielle Anleitung: https://docs.github.com/en/pages/getting-started-with-gith
 
 ## Lokaler Test
 
-Im App-Ordner im Terminal: `python3 -m http.server 8000`. Unter http://localhost:8000 öffnen. Die PWA-Offline-Funktion setzt HTTPS oder localhost voraus; beim Doppelklick auf die HTML-Datei steht sie nicht zuverlässig zur Verfügung.
+Im App-Ordner im Terminal: `python3 -m http.server 8000 --bind 127.0.0.1`. Unter http://localhost:8000 öffnen. Die PWA-Offline-Funktion setzt HTTPS oder localhost voraus; beim Doppelklick auf die HTML-Datei steht sie nicht zuverlässig zur Verfügung.
 
 ## Datenschutz
 
@@ -26,4 +26,4 @@ Ein Merkmal erhält das Gewicht 1 + ln((N+1)/(H+1)), wobei N die Zahl aller Kuns
 
 ## Version und Grenzen
 
-42 Kunstströmungen, 34 Merkmale, Suche, chronologische Liste, Vergleich bis zu drei Strömungen, lokale Sammlung, Backup-Import/-Export, Dunkelmodus. Die drei Kategorien dienen auch zur geführten Bestimmung. Die Zeitleiste ist zunächst eine chronologische Liste, kein grafisch maßstabsgerechter Zeitstrahl. Gemäldeabbildungen, eigenständige Künstler- und Werkprofile, vollständige Fachquellen und KI-Bilderkennung folgen in späteren Phasen. Der Offline-Cache enthält nur die App-Dateien. Bei einer Änderung der App-Dateien in einer späteren Version muss die Konstante CACHE im Service Worker hochgezählt werden; neue Versionen werden aktiviert, sobald alle alten App-Fenster geschlossen sind.
+42 Kunstströmungen, 34 Merkmale, Suche, chronologische Liste, Vergleich bis zu drei Strömungen, lokale Sammlung, Backup-Import/-Export, Dunkelmodus. Die drei Kategorien dienen auch zur geführten Bestimmung. Die Zeitleiste ist zunächst eine chronologische Liste, kein grafisch maßstabsgerechter Zeitstrahl. Gemäldeabbildungen, eigenständige Künstler- und Werkprofile, vollständige Fachquellen und KI-Bilderkennung folgen in späteren Phasen. Der Offline-Cache enthält nur die App-Dateien. Bei einer Änderung der App-Dateien in einer späteren Version muss die Versionsnummer in `cacheName` im Service Worker erhöht werden. HTML, Skripte und Styles werden gemeinsam aus dem Cache derselben Version geladen. Neue Versionen werden aktiviert, sobald alle Fenster und Tabs der bisherigen Version geschlossen sind.
