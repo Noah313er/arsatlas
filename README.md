@@ -1,4 +1,4 @@
-# ArsAtlas 1.0.1 – Digitaler Kunstführer
+# ArsAtlas 1.0.2 – Digitaler Kunstführer
 
 Erste lokale, statische PWA-Fassung auf Grundlage der ursprünglichen HTML-Enzyklopädie. Kein Server, keine API-Schlüssel, keine externen Bibliotheken oder Laufzeitabhängigkeiten.
 

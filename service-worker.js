@@ -2,7 +2,7 @@
 
 const scope=new URL(self.registration.scope);
 const cachePrefix='arsatlas-shell:'+scope.pathname+':';
-const cacheName=cachePrefix+'v2';
+const cacheName=cachePrefix+'v3';
 const shell=new URL('index.html',scope).href;
 const assets=new Set([
  'styles.css','data.js','app.js','manifest.json',
@@ -33,6 +33,7 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);
  if(url.origin!==scope.origin)return;
  url.search='';
+ url.hash='';
  const isShell=request.mode==='navigate'&&(url.href===scope.href||url.href===shell);
  if(!isShell&&!assets.has(url.href))return;
 
