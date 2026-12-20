@@ -161,6 +161,27 @@ main [tabindex="-1"]:focus{scroll-margin:80px}
 .gallery-fields input[type=file] { min-width: 0; }
 .gallery-notes, .gallery-epoch { grid-column: 1 / -1; }
 .gallery-status:empty { margin: 0; }
+.gallery-visits { display: grid; gap: 24px; }
+.gallery-visit-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.gallery-visit-title h3 { overflow-wrap: anywhere; min-width: 0; }
+.gallery-visit-title time { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.gallery-no-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 14px;
+}
 .gallery-meta {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

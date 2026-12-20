@@ -1,4 +1,4 @@
-# ArsAtlas 1.2.0 – Digitaler Kunstführer
+# ArsAtlas 1.3.0 – Digitaler Kunstführer
 
 Statische PWA auf Grundlage der ursprünglichen HTML-Enzyklopädie. Kein Backend, keine API-Schlüssel und keine externen Bibliotheken.
 
@@ -26,7 +26,7 @@ Der Zeitstrahl zeigt alle 42 Kunstströmungen auf fünf jeweils eigenen Zeitskal
 
 Gemeinfreie Werkabbildungen stammen aus der Open-Access-Sammlung des Metropolitan Museum of Art und von Wikimedia Commons. Die Werktafeln verlinken die Quellen. Bei Werken ohne lokale Abbildung führt „Online ansehen“ zur Museumsseite.
 
-Unter „Meine Galerie“ kannst du ein Bild mit Titel, Ausstellungsort, Datum und Notizen speichern. Über „Kunstströmung“ lässt es sich einem Profil zuordnen. Die App speichert eine JPEG-Kopie mit maximal 1800 Pixeln Kantenlänge. Die Originaldatei bleibt bei dir. Bilder, Angaben und Zuordnungen lassen sich später bearbeiten.
+„Meine Galerie“ gruppiert Einträge nach Ausstellungsort und Datum. Fehlt eine der beiden Angaben, erscheint der Eintrag unter „Ohne Museumsbesuch“. Du kannst auch ohne Foto und Titel speichern und später alles über „Bearbeiten“ ergänzen. Ein Foto mit zugewiesener Kunstströmung erscheint zusätzlich im passenden Profil. Die App speichert eine JPEG-Kopie mit maximal 1800 Pixeln Kantenlänge. Die Originaldatei bleibt bei dir.
 
 Unter „Bestimmen“ öffnet „Foto zuordnen“ auf einem Treffer dasselbe Formular mit der passenden Kunstströmung vorausgewählt. Über „Foto in Galerie speichern“ kannst du unabhängig von den Treffern selbst eine Kunstströmung wählen. Nach dem Speichern ist das Foto in der Galerie und im zugeordneten Profil verfügbar.
 
