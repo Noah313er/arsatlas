@@ -1,4 +1,4 @@
-# ArsAtlas 1.1.0 – Digitaler Kunstführer
+# ArsAtlas 1.1.1 – Digitaler Kunstführer
 
 Statische PWA auf Grundlage der ursprünglichen HTML-Enzyklopädie. Kein Backend, keine API-Schlüssel und keine externen Bibliotheken.
 
@@ -34,4 +34,4 @@ Ein Merkmal erhält das Gewicht 1 + ln((N+1)/(H+1)), wobei N die Zahl aller Kuns
 
 ## Version und Grenzen
 
-42 Kunstströmungen, 34 Merkmale, Suche, chronologische Liste, grafischer Zeitstrahl, Vergleich bis zu drei Strömungen, lokale Sammlung und Galerie, Sammlungsbackup und Dunkelmodus. Der Offline-Cache enthält die App-Dateien und die eingebetteten Werkabbildungen. Bei Änderungen der App-Dateien muss die Versionsnummer in `cacheName` im Service Worker erhöht werden. Neue Versionen werden aktiviert, sobald alle Fenster und Tabs der bisherigen Version geschlossen sind.
+42 Kunstströmungen, 34 Merkmale, Suche, chronologische Liste, grafischer Zeitstrahl, Vergleich bis zu drei Strömungen, lokale Sammlung und Galerie, Sammlungsbackup und Dunkelmodus. Der Offline-Cache enthält die App-Dateien und die eingebetteten Werkabbildungen. Bei Änderungen der App-Dateien muss `release` im Service Worker erhöht werden. Version 1.1.1 aktiviert sich nach dem vollständigen Download direkt, damit ältere Ansichten beim nächsten Laden die neue App erhalten. Danach zeigt die App verfügbare Updates mit „Neu laden“ an. Ohne Eingriff aktiviert der Browser ein vorbereitetes Update, sobald keine ältere Ansicht mehr geöffnet ist.

@@ -6,6 +6,17 @@ main [tabindex="-1"]:focus{scroll-margin:80px}
 
 /* Zeitstrahl und Galerie */
 [hidden] { display: none !important; }
+.update-notice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  background: var(--accentSoft);
+}
+.update-notice p { margin: 0; color: var(--ink); }
+.update-notice .btn { flex: 0 0 auto; }
 .text-button {
   padding: 0;
   border: 0;

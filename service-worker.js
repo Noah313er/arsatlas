@@ -2,7 +2,8 @@
 
 const scope=new URL(self.registration.scope);
 const cachePrefix='arsatlas-shell:'+scope.pathname+':';
-const cacheName=cachePrefix+'v4';
+const release=5;
+const cacheName=cachePrefix+'v'+release;
 const shell=new URL('index.html',scope).href;
 const assets=new Set([
  'styles.css','data.js','works.js','timeline.js','gallery.js','app.js','manifest.json',
@@ -18,7 +19,13 @@ self.addEventListener('install',event=>{
   const cache=await caches.open(cacheName);
   const files=[shell,...assets].map(url=>new Request(url,{cache:'reload'}));
   await cache.addAll(files);
+  // Older pages have no update control. Activate this migration after all files are cached.
+  if(release===5)await self.skipWaiting();
  })());
+});
+
+self.addEventListener('message',event=>{
+ if(event.data==='activate-update')event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate',event=>{

@@ -90,7 +90,7 @@ function page(){
 }
 function render(){
  const galleryItems=main.querySelector('#gallery-items');
- if(galleryItems)AtlasGallery.clear(galleryItems);
+ if(galleryItems&&typeof AtlasGallery!=='undefined')AtlasGallery.clear(galleryItems);
  const p=page();document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  routes[p]();
 }
@@ -206,11 +206,12 @@ function collection(){
 function openDetail(id){
  const e=byId(id);
  if(!e)return;
+ const galleryAvailable=typeof AtlasGallery!=='undefined';
  const previousGallery=detail.querySelector('#profile-gallery');
- if(previousGallery)AtlasGallery.clear(previousGallery);
+ if(previousGallery&&galleryAvailable)AtlasGallery.clear(previousGallery);
  const saved=personal.favorites.includes(id);
  const compareFull=!compareIds.includes(id)&&!compareIds.includes('');
- detail.innerHTML='<button class="close" id="close" aria-label="Schließen">×</button><div class="eyebrow">'+esc(ERAS[e.era])+'</div><h2 id="detail-title">'+esc(e.name)+'</h2><p class="date">'+esc(e.time)+'</p><div class="actions"><button class="btn" data-save="'+id+'">'+(saved?'♥ Entfernen':'♡ Merken')+'</button><button class="btn" id="add-compare">'+(compareFull?'Vergleich öffnen':'Zum Vergleich')+'</button></div>'+(compareFull?'<p class="subtle">Alle drei Plätze sind belegt. Wähle im Vergleich, welche Strömung du ersetzen möchtest.</p>':'')+'<h3 style="margin-top:24px">Stilmerkmale</h3><ul class="detail-list">'+e.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul><div class="tags">'+e.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><h3 style="margin-top:24px">Bedeutende Vertreter</h3><p>'+esc(e.artists)+'</p>'+AtlasTimeline.profile(id)+'<section class="profile-section" id="profile-gallery" hidden></section><h3 style="margin-top:24px">Meine Notiz</h3><p class="subtle">Nur in diesem Browserprofil gespeichert.</p><textarea class="note" id="note" maxlength="10000" aria-label="Notiz">'+esc(personal.notes[id]||'')+'</textarea><div class="actions"><button class="btn primary" id="save-note">Notiz speichern</button></div>';
+ detail.innerHTML='<button class="close" id="close" aria-label="Schließen">×</button><div class="eyebrow">'+esc(ERAS[e.era])+'</div><h2 id="detail-title">'+esc(e.name)+'</h2><p class="date">'+esc(e.time)+'</p><div class="actions"><button class="btn" data-save="'+id+'">'+(saved?'♥ Entfernen':'♡ Merken')+'</button><button class="btn" id="add-compare">'+(compareFull?'Vergleich öffnen':'Zum Vergleich')+'</button></div>'+(compareFull?'<p class="subtle">Alle drei Plätze sind belegt. Wähle im Vergleich, welche Strömung du ersetzen möchtest.</p>':'')+'<h3 style="margin-top:24px">Stilmerkmale</h3><ul class="detail-list">'+e.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul><div class="tags">'+e.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><h3 style="margin-top:24px">Bedeutende Vertreter</h3><p>'+esc(e.artists)+'</p>'+(typeof AtlasTimeline==='undefined'?'':AtlasTimeline.profile(id))+'<section class="profile-section" id="profile-gallery" hidden></section><h3 style="margin-top:24px">Meine Notiz</h3><p class="subtle">Nur in diesem Browserprofil gespeichert.</p><textarea class="note" id="note" maxlength="10000" aria-label="Notiz">'+esc(personal.notes[id]||'')+'</textarea><div class="actions"><button class="btn primary" id="save-note">Notiz speichern</button></div>';
  detail.querySelector('#close').onclick=()=>dialog.close();
  detail.querySelector('#save-note').onclick=()=>{
   const notes={...personal.notes};
@@ -232,7 +233,7 @@ function openDetail(id){
  };
  if(!dialog.open)dialog.showModal();
  const gallery=detail.querySelector('#profile-gallery');
- AtlasGallery.mountProfile(gallery,id);
+ if(galleryAvailable)AtlasGallery.mountProfile(gallery,id);
  detail.querySelector('#close').focus();
 }
 function toggleFavorite(button,id){
@@ -274,7 +275,7 @@ document.addEventListener('click',e=>{
 dialog.addEventListener('close',()=>{
  if(dialog.open)return;
  const gallery=detail.querySelector('#profile-gallery');
- if(gallery)AtlasGallery.clear(gallery);
+ if(gallery&&typeof AtlasGallery!=='undefined')AtlasGallery.clear(gallery);
  document.querySelector('#detail-toast').textContent='';
  if(page()==='collection'&&document.activeElement===document.body)main.querySelector('#collection-entries')?.focus();
 });
@@ -285,4 +286,51 @@ window.addEventListener('hashchange',()=>{
  window.scrollTo(0,0);
 });
 render();if(!canStore)notify('Vorhandene lokale Daten konnten nicht gelesen werden.');
-if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(console.warn));
+
+async function setupAppUpdates(){
+ const worker=navigator.serviceWorker;
+ const notice=document.querySelector('#app-update');
+ let controller=worker.controller;
+ let reloadRequested=false;
+ const showUpdate=()=>{if(notice)notice.hidden=false};
+ worker.addEventListener('controllerchange',()=>{
+  const next=worker.controller;
+  if(controller&&next&&controller!==next){
+   if(reloadRequested)location.reload();
+   else showUpdate();
+  }
+  controller=next;
+ });
+
+ const registration=await worker.register('./service-worker.js',{updateViaCache:'none'});
+ if(notice){
+  notice.querySelector('button').onclick=()=>{
+   if(registration.waiting){
+    reloadRequested=true;
+    registration.waiting.postMessage('activate-update');
+   }else location.reload();
+  };
+ }
+ function trackInstallation(){
+  const installing=registration.installing;
+  installing?.addEventListener('statechange',()=>{
+   if(installing.state==='installed'&&worker.controller)showUpdate();
+  });
+ }
+ registration.addEventListener('updatefound',trackInstallation);
+ trackInstallation();
+ if(registration.waiting&&worker.controller)showUpdate();
+
+ let lastCheck=0;
+ function checkForUpdate(){
+  if(document.visibilityState!=='visible'||Date.now()-lastCheck<30000)return;
+  lastCheck=Date.now();
+  registration.update().catch(()=>{});
+ }
+ document.addEventListener('visibilitychange',checkForUpdate);
+ window.addEventListener('online',checkForUpdate);
+ checkForUpdate();
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ window.addEventListener('load',()=>setupAppUpdates().catch(console.warn),{once:true});
+}
